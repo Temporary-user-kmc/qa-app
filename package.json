@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node ./bin/www.js",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma migrate deploy && prisma generate"
+    "vercel-build": "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} prisma migrate deploy && prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
