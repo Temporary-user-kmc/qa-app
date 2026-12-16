@@ -1,0 +1,15 @@
+<%- include("partials/header") %>
+<h1>通知</h1>
+<% if (notifications.length === 0) { %><p>通知はありません。</p><% } %>
+<% notifications.forEach((n) => { %>
+  <article class="<%= n.isRead ? "read" : "" %>">
+    <p><b><%= n.isRead ? "既読" : "未読" %></b>
+      <a href="/questions/<%= n.questionId %>">「<%= n.question.title %>」</a>に<%= n.answer.authorName %>さんが回答しました</p>
+    <p class="meta"><%= formatDate(n.createdAt) %></p>
+    <form action="/notifications/<%= n.id %>" method="POST">
+      <input type="hidden" name="isRead" value="<%= !n.isRead %>">
+      <button><%= n.isRead ? "未読に戻す" : "既読にする" %></button>
+    </form>
+  </article>
+<% }) %>
+<%- include("partials/footer") %>

@@ -1,0 +1,36 @@
+<%- include("partials/header") %>
+<h1>質問一覧</h1>
+<form class="search" action="/" method="GET">
+  <input type="text" name="q" value="<%= q %>" placeholder="キーワード">
+  <select name="category">
+    <option value="">すべてのカテゴリ</option>
+    <% categories.forEach((c) => { %>
+      <option value="<%= c %>" <%= category === c ? "selected" : "" %>><%= c %></option>
+    <% }) %>
+  </select>
+  <select name="status">
+    <option value="">すべての状態</option>
+    <option value="unsolved" <%= status === "unsolved" ? "selected" : "" %>>未解決</option>
+    <option value="solved" <%= status === "solved" ? "selected" : "" %>>解決済み</option>
+  </select>
+  <select name="sort">
+    <option value="new">新しい順</option>
+    <option value="answers" <%= sort === "answers" ? "selected" : "" %>>回答が多い順</option>
+  </select>
+  <button>検索</button>
+  <a href="/">条件を解除</a>
+</form>
+
+<% if (questions.length === 0) { %>
+  <p>該当する質問はありません。</p>
+<% } %>
+<% questions.forEach((question) => { %>
+  <article>
+    <h2><a href="/questions/<%= question.id %>"><%= question.title %></a></h2>
+    <p class="meta">
+      <span class="status <%= question.isSolved ? "solved" : "" %>"><%= question.isSolved ? "解決済み" : "未解決" %></span>
+      <%= question.category %> ・ <%= question.authorName %> ・ <%= formatDate(question.createdAt) %> ・ 回答 <%= question._count.answers %>件
+    </p>
+  </article>
+<% }) %>
+<%- include("partials/footer") %>

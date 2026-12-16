@@ -1,0 +1,66 @@
+<%- include("partials/header") %>
+<% const isOwner = user && user.id === question.userId; %>
+<p><a href="/">一覧へ戻る</a></p>
+<h1><%= question.title %></h1>
+<p class="meta">
+  <span class="status <%= question.isSolved ? "solved" : "" %>"><%= question.isSolved ? "解決済み" : "未解決" %></span>
+  <%= question.category %> ・ <%= question.authorName %> ・ <%= formatDate(question.createdAt) %>
+</p>
+<p class="body"><%= question.body %></p>
+
+<% if (isOwner) { %>
+  <div class="actions">
+    <a href="/questions/<%= question.id %>/edit">編集</a>
+    <form action="/questions/<%= question.id %>/status" method="POST">
+      <input type="hidden" name="isSolved" value="<%= !question.isSolved %>">
+      <button><%= question.isSolved ? "未解決に戻す" : "解決済みにする" %></button>
+    </form>
+    <form action="/questions/<%= question.id %>/delete" method="POST"
+          onsubmit="return confirm('この質問と回答をすべて削除します。よろしいですか?')">
+      <button class="danger">質問を削除</button>
+    </form>
+  </div>
+<% } %>
+
+<h2>回答(<%= answers.length %>件)</h2>
+<% answers.forEach((answer) => { %>
+  <article class="<%= answer.isBest ? "best" : "" %>">
+    <% if (answer.isBest) { %><p><b>ベストアンサー</b></p><% } %>
+    <p class="body"><%= answer.body %></p>
+    <p class="meta"><%= answer.authorName %> ・ <%= formatDate(answer.createdAt) %></p>
+    <div class="actions">
+      <% if (user) { %>
+        <form action="/answers/<%= answer.id %>/like" method="POST">
+          <button><%= answer.likes.some((l) => l.userId === user.id) ? "いいねを取り消す" : "いいね" %>(<%= answer.likes.length %>)</button>
+        </form>
+      <% } else { %>
+        <span>いいね <%= answer.likes.length %></span>
+      <% } %>
+      <% if (isOwner && !answer.isBest) { %>
+        <form action="/questions/<%= question.id %>/best" method="POST">
+          <input type="hidden" name="answerId" value="<%= answer.id %>">
+          <button>ベストアンサーにする</button>
+        </form>
+      <% } %>
+      <% if (user && user.id === answer.userId) { %>
+        <form action="/answers/<%= answer.id %>/delete" method="POST"
+              onsubmit="return confirm('この回答を削除します。よろしいですか?')">
+          <button class="danger">削除</button>
+        </form>
+      <% } %>
+    </div>
+  </article>
+<% }) %>
+
+<h2>回答する</h2>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<% if (user) { %>
+  <form class="stack" action="/questions/<%= question.id %>/answers" method="POST">
+    <label>回答者名 <input type="text" name="authorName" value="<%= user.name %>" required></label>
+    <label>回答内容 <textarea name="body" rows="5" required></textarea></label>
+    <button>回答を投稿</button>
+  </form>
+<% } else { %>
+  <p>回答するには<a href="/login">ログイン</a>してください。</p>
+<% } %>
+<%- include("partials/footer") %>

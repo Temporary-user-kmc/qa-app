@@ -1,0 +1,10 @@
+<%- include("partials/header") %>
+<h1>ユーザー登録</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form class="stack" action="/register" method="POST">
+  <label>ログインID <input type="text" name="loginId" required></label>
+  <label>表示名 <input type="text" name="name" required></label>
+  <label>パスワード(8文字以上) <input type="password" name="password" minlength="8" required></label>
+  <button>ユーザー登録</button>
+</form>
+<%- include("partials/footer") %>

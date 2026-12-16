@@ -1,0 +1,81 @@
+// このプロジェクトのコードは生成AI(Claude Code)を使って作成した
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  loginId       String         @unique
+  name          String
+  passwordHash  String
+  questions     Question[]
+  answers       Answer[]
+  likes         Like[]
+  notifications Notification[]
+}
+
+model Question {
+  id            Int            @id @default(autoincrement())
+  title         String
+  body          String
+  authorName    String
+  category      String
+  isSolved      Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id])
+  userId        Int
+  answers       Answer[]
+  notifications Notification[]
+}
+
+model Answer {
+  id            Int            @id @default(autoincrement())
+  body          String
+  authorName    String
+  isBest        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  // 質問が削除されたら回答も削除する
+  question      Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId    Int
+  user          User           @relation(fields: [userId], references: [id])
+  userId        Int
+  likes         Like[]
+  notifications Notification[]
+}
+
+model Like {
+  id       Int    @id @default(autoincrement())
+  user     User   @relation(fields: [userId], references: [id])
+  userId   Int
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  answerId Int
+
+  // 同じユーザーは同じ回答に1回だけ
+  @@unique([userId, answerId])
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  questionId Int
+  answer     Answer   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  answerId   Int
+}
+
+// ログインのセッションを保存する表(connect-pg-simple が使う)
+model session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+}

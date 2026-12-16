@@ -1,0 +1,9 @@
+<%- include("partials/header") %>
+<h1>ログイン</h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form class="stack" action="/login" method="POST">
+  <label>ログインID <input type="text" name="loginId" required></label>
+  <label>パスワード <input type="password" name="password" required></label>
+  <button>ログイン</button>
+</form>
+<%- include("partials/footer") %>

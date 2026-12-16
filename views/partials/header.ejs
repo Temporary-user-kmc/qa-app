@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>質問・解決Q&A</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">質問・解決Q&A</a>
+    <nav>
+      <% if (user) { %>
+        <span><%= user.name %> さん</span>
+        <a href="/questions/new">質問する</a>
+        <a href="/notifications">通知<% if (unreadCount > 0) { %> <b class="badge"><%= unreadCount %></b><% } %></a>
+        <form action="/logout" method="POST"><button>ログアウト</button></form>
+      <% } else { %>
+        <a href="/login">ログイン</a>
+        <a href="/register">ユーザー登録</a>
+      <% } %>
+    </nav>
+  </header>
+  <main>
