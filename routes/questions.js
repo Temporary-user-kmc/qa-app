@@ -45,8 +45,8 @@ router.get("/", async (req, res) => {
   const where = {};
   if (q) {
     where.OR = [
-      { title: { contains: q, mode: "insensitive" } },
-      { body: { contains: q, mode: "insensitive" } },
+      { title: { contains: q.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } },
+      { body: { contains: q.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" } },
     ];
   }
   if (CATEGORIES.includes(category)) where.category = category;

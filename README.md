@@ -2,6 +2,10 @@
 
 Web Programming I 3Q最終課題。Node.js / Express / EJS / Prisma / PostgreSQL。
 
+公開先: https://qa-app-liard.vercel.app
+
+閲覧と検索はログインなしでできます。投稿・回答は「ユーザー登録」から登録してください。
+
 ## 機能
 - 質問の投稿・一覧・詳細・編集・削除(削除前に確認、回答も一緒に削除)
 - 回答の投稿・削除
